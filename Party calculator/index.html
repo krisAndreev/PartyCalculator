@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Party Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <h1>Party Calculator</h1>
+          <p>Plan smarter, split faster.</p>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-btn active" data-screen="guests">Guests</button>
+          <button class="nav-btn" data-screen="menu">Menu</button>
+          <button class="nav-btn" data-screen="groceries">Groceries</button>
+          <button class="nav-btn" data-screen="locations">Locations</button>
+          <button class="nav-btn" data-screen="finance">Finance</button>
+        </nav>
+
+        <div class="sidebar-actions">
+          <button id="export-data" class="secondary">Export Backup</button>
+          <label class="import-label" for="import-data">Import Backup</label>
+          <input id="import-data" type="file" accept="application/json" />
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="stat-card">
+            <span>Guests</span>
+            <strong id="stat-guests">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Groceries Total</span>
+            <strong id="stat-total">$0.00</strong>
+          </div>
+          <div class="stat-card">
+            <span>Checked Items</span>
+            <strong id="stat-checked">0</strong>
+          </div>
+        </header>
+
+        <section class="screen active" id="screen-guests">
+          <div class="section-head">
+            <h2>Guest List</h2>
+            <p>Add guests, update details, and keep the list clean.</p>
+          </div>
+
+          <form id="guest-form" class="card form-grid">
+            <input type="hidden" id="guest-id" />
+            <label>
+              Name
+              <input id="guest-name" type="text" placeholder="Alex Johnson" required />
+            </label>
+            <label>
+              Contact (optional)
+              <input id="guest-contact" type="text" placeholder="Phone or @handle" />
+            </label>
+            <label>
+              Notes (optional)
+              <input id="guest-notes" type="text" placeholder="Allergies, arrival time..." />
+            </label>
+            <div class="form-actions full-row">
+              <button type="submit">Save Guest</button>
+              <button type="button" id="guest-cancel" class="secondary hidden">Cancel Edit</button>
+            </div>
+          </form>
+
+          <div id="guest-list" class="card list"></div>
+        </section>
+
+        <section class="screen" id="screen-menu">
+          <div class="section-head">
+            <h2>Menu Planner</h2>
+            <p>Create days, dishes, and ingredient requirements.</p>
+          </div>
+
+          <div class="grid-2">
+            <form id="day-form" class="card inline-form">
+              <input type="hidden" id="day-id" />
+              <label>
+                Day Name
+                <input id="day-name" type="text" placeholder="Friday Dinner" required />
+              </label>
+              <div class="form-actions">
+                <button type="submit">Save Day</button>
+                <button type="button" id="day-cancel" class="secondary hidden">Cancel</button>
+              </div>
+            </form>
+
+            <div class="card">
+              <h3>Planned Days</h3>
+              <div id="day-list" class="list compact"></div>
+            </div>
+          </div>
+
+          <form id="menu-form" class="card form-grid">
+            <input type="hidden" id="menu-id" />
+            <label>
+              Day
+              <select id="menu-day" required></select>
+            </label>
+            <label>
+              Dish Name
+              <input id="menu-dish" type="text" placeholder="BBQ Chicken Skewers" required />
+            </label>
+
+            <div class="ingredient-builder full-row">
+              <h3>Ingredients</h3>
+              <div class="inline-ingredient">
+                <input id="ingredient-name" type="text" placeholder="Ingredient" />
+                <input id="ingredient-qty" type="number" step="0.01" min="0" placeholder="Qty" />
+                <input id="ingredient-unit" type="text" placeholder="Unit (kg, pcs...)" />
+                <button type="button" id="add-ingredient" class="secondary">Add</button>
+              </div>
+              <div id="ingredient-draft" class="chip-wrap"></div>
+            </div>
+
+            <div class="form-actions full-row">
+              <button type="submit">Save Dish</button>
+              <button type="button" id="menu-cancel" class="secondary hidden">Cancel Edit</button>
+            </div>
+          </form>
+
+          <div id="menu-list" class="card list"></div>
+        </section>
+
+        <section class="screen" id="screen-groceries">
+          <div class="section-head">
+            <h2>Grocery List</h2>
+            <p>Autofill from menu ingredients, assign prices, and mark items finished.</p>
+          </div>
+
+          <div class="card toolbar">
+            <button id="sync-groceries">Sync From Menu</button>
+            <button id="print-groceries" class="secondary">Print List</button>
+          </div>
+
+          <form id="manual-grocery-form" class="card inline-form">
+            <label>
+              Item
+              <input id="manual-item" type="text" placeholder="Ice cubes" required />
+            </label>
+            <label>
+              Quantity
+              <input id="manual-qty" type="number" min="0" step="0.01" placeholder="2" />
+            </label>
+            <label>
+              Unit
+              <input id="manual-unit" type="text" placeholder="bags" />
+            </label>
+            <button type="submit">Add Manual Item</button>
+          </form>
+
+          <div class="card table-wrap printable" id="grocery-print-area">
+            <table>
+              <thead>
+                <tr>
+                  <th>Done</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Unit</th>
+                  <th>Price ($)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="grocery-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-locations">
+          <div class="section-head">
+            <h2>Location Planner</h2>
+            <p>Track venue options with links and costs.</p>
+          </div>
+
+          <form id="location-form" class="card form-grid">
+            <input type="hidden" id="location-id" />
+            <label>
+              Location Name
+              <input id="location-name" type="text" placeholder="Riverside Cabin" required />
+            </label>
+            <label>
+              Link
+              <input id="location-link" type="url" placeholder="https://..." />
+            </label>
+            <label>
+              Price ($)
+              <input id="location-price" type="number" min="0" step="0.01" placeholder="250" />
+            </label>
+            <label class="full-row">
+              Notes
+              <input id="location-notes" type="text" placeholder="Parking, check-in details..." />
+            </label>
+            <div class="form-actions full-row">
+              <button type="submit">Save Location</button>
+              <button type="button" id="location-cancel" class="secondary hidden">Cancel Edit</button>
+            </div>
+          </form>
+
+          <div id="location-list" class="cards-grid"></div>
+        </section>
+
+        <section class="screen" id="screen-finance">
+          <div class="section-head">
+            <h2>Finance Split</h2>
+            <p>Generate who owes what and track payments.</p>
+          </div>
+
+          <div class="card finance-controls">
+            <label>
+              <input type="checkbox" id="include-location" />
+              Include selected location price in split
+            </label>
+            <button id="generate-finance">Generate Finances</button>
+          </div>
+
+          <div class="card finance-summary" id="finance-summary"></div>
+
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guest</th>
+                  <th>Owes ($)</th>
+                  <th>Paid</th>
+                  <th>Payment Method</th>
+                </tr>
+              </thead>
+              <tbody id="finance-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="empty-state-template">
+      <div class="empty">No items yet.</div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
